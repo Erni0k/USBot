@@ -20,6 +20,25 @@ Użytkownik: terminal (cli.py) albo strona WWW (web/ → API HTTP: uvicorn usbot
        └─ generacja: Ollama / vLLM (Qwen3, API OpenAI-compatible, streaming)
 ```
 
+## Jak wygląda
+
+Strona WWW jest złożona jak artykuł w czasopiśmie naukowym: pytanie jest nagłówkiem,
+odpowiedź tekstem w wąskiej kolumnie, a numery źródeł przypisami w indeksie górnym, które
+prowadzą do listy „Źródła” pod odpowiedzią. Więcej zrzutów i opis stanów:
+[docs/ui-ux.md](docs/ui-ux.md).
+
+| Ekran powitalny | Odpowiedź ze źródłami |
+|---|---|
+| ![Ekran powitalny ze spisem przykładowych pytań](docs/img/ui/01-powitanie.png) | ![Odpowiedź z przypisem i listą źródeł](docs/img/ui/03-zrodla-i-oceny.png) |
+
+| Przypisy i ostrzeżenie o starym komunikacie | Dopytanie o wydział |
+|---|---|
+| ![Kliknięty przypis podświetla źródło](docs/img/ui/12-cytowania-i-ostrzezenie.png) | ![Przyciski wydziałów](docs/img/ui/04-dopytanie-o-wydzial.png) |
+
+| Tryb ciemny | Telefon |
+|---|---|
+| ![Tryb ciemny](docs/img/ui/09-tryb-ciemny.png) | ![Odpowiedź na telefonie](docs/img/ui/10-telefon.png) |
+
 ## Struktura
 
 ```

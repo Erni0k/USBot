@@ -16,12 +16,17 @@ Strona nie używa bibliotek komponentów UI ani frameworków CSS — tylko React
 numery źródeł) renderuje mały parser w `web/src/markdown.tsx`, który buduje elementy Reacta
 bez `innerHTML`, więc tekst z modelu nie może wstrzyknąć HTML-a, a linki są tylko `http(s)`.
 
-**Styl.** Spokojny, „redakcyjny” wygląd serwisu publicznego, a nie aplikacji czatowej:
-treść wyrównana do lewej w kolumnie ok. 70 znaków, hierarchię robią rozmiar i grubość
-fontu, a nie kolory i ozdobniki; jeden akcent (bordo) dla linków, przycisku głównego i
-numerów źródeł, reszta neutralna; odstępy i wypełnione szare przyciski zamiast ramek i
-kart; zaokrąglenie 8 px dla kontrolek i 14 px dla elementów leżących nad rozmową (pole
-pytania, panel ustawień) — tylko one mają cień. Fonty systemowe (Segoe UI, San Francisco, Roboto) —
+**Styl.** Wygląd artykułu w czasopiśmie naukowym, a nie aplikacji czatowej: ciepły
+papier zamiast czystej bieli, systemowy krój szeryfowy, treść wyrównana do lewej w
+kolumnie ok. 70 znaków. Hierarchię robią rozmiar, grubość, kursywa (dopiski, domeny
+źródeł, stany w toku) i kapitaliki (etykiety sekcji: „Źródła”, grupy pytań), a nie kolory
+i ozdobniki. Jeden akcent (bordo) dla linków, przycisku głównego i przypisów, reszta
+neutralna. Cienkie linie zamiast szarych wypełnień: podwójna linia pod winietą, spis
+przykładowych pytań z linią pod każdym wierszem, przyciski z cienką ramką, krótka linia
+nad źródłami jak nad przypisami w druku. Numery źródeł w tekście to przypisy w indeksie
+górnym. Prawie proste kąty (4 px dla kontrolek, 6 px dla elementów leżących nad rozmową —
+pola pytania i panelu ustawień); tylko te dwa mają cień. Fonty systemowe (Iowan Old Style /
+Charter na Apple, Sitka / Cambria na Windows, Source Serif / Noto Serif na Linuksie) —
 zero bajtów do pobrania, bez zewnętrznych CDN. Bez logo i znaków UŚ: to projekt
 studencki, nie oficjalny serwis uczelni (mówi o tym nagłówek i ekran powitalny).
 
@@ -32,16 +37,16 @@ przeglądarki od 2024 r.).
 
 | Token | Jasny | Ciemny | Do czego |
 |---|---|---|---|
-| `--bg` | `#ffffff` | `#17191c` | tło strony |
-| `--bg-subtle` / `--bg-hover` | `#f3f2f1` / `#e9e8e6` | `#22252a` / `#2c3036` | przyciski drugorzędne, przykładowe pytania, bloki stanu / tło pod kursorem |
-| `--accent-subtle` | `#f6e9eb` | `#3a2428` | numer źródła, wskazane źródło, wciśnięte „Tak”/„Nie” |
-| `--text` | `#1d1f23` | `#e8e9eb` | tekst |
-| `--text-muted` | `#545961` | `#a9aeb6` | metadane, podpowiedzi |
-| `--line` / `--border` | `#d6d9de` / `#767b84` | `#3a3e45` / `#868b94` | linie dekoracyjne / obramowania pól i przycisków |
-| `--accent` | `#8b1e2e` | `#eb9aa5` | linki, przycisk główny, numery [n] |
-| `--warn`, `--warn-bg` | `#a35a00`, `#fdf3e1` | `#e0a650`, `#2e2513` | ostrzeżenie o nieaktualnym komunikacie |
+| `--bg` | `#fbfaf6` | `#191714` | tło strony (papier) |
+| `--bg-subtle` / `--bg-hover` | `#f2efe7` / `#e8e4d9` | `#24211d` / `#2f2b26` | bloki stanu, kod; tło przycisków pod kursorem |
+| `--accent-subtle` | `#f4e5e3` | `#3a2527` | wskazane źródło, wciśnięte „Tak”/„Nie”, zaznaczony tekst |
+| `--text` | `#1f1c18` | `#ebe6dc` | tekst |
+| `--text-muted` | `#5b554b` | `#aca597` | metadane, podpowiedzi |
+| `--line` / `--border` | `#dcd5c7` / `#7b7468` | `#3d3831` / `#8d8679` | linie i ramki przycisków / obramowanie pól, linia nad źródłami |
+| `--accent` | `#8b1e2e` | `#eb9aa5` | linki, przycisk główny, przypisy i numery źródeł |
+| `--warn`, `--warn-bg` | `#9a5500`, `#faefd9` | `#e0a650`, `#2e2513` | ostrzeżenie o nieaktualnym komunikacie |
 | `--danger` | `#b3261e` | `#f2a59c` | błąd, za długie pytanie |
-| `--focus-outer` / `--focus-inner` | `#1d1f23` / `#ffbf47` | `#ffbf47` / `#17191c` | obwódka fokusu |
+| `--focus-outer` / `--focus-inner` | `#1f1c18` / `#ffbf47` | `#ffbf47` / `#191714` | obwódka fokusu |
 
 Uruchomienie: [Instrukcja uruchomienia](uruchomienie.md) (krok 7c) albo README.
 
@@ -165,7 +170,7 @@ przycisku pojawia się „Nie udało się skopiować. Zaznacz tekst i skopiuj r�
 ### Zrzuty ekranu
 
 Zrzuty z prawdziwego API (Ollama `qwen3:8b`, baza z 2026-11), robione skryptem
-`npm run e2e` (`web/scripts/e2e.mjs`, 5.5) 2026-11-24. Zrzuty cytowań, błędu połączenia i
+`npm run e2e` (`web/scripts/e2e.mjs`, 5.5) 2026-12-08, po zmianie wyglądu z 5.7. Zrzuty cytowań, błędu połączenia i
 limitu mają podstawioną odpowiedź serwera (w tym samym formacie), żeby były powtarzalne.
 
 **Strumieniowanie** — tekst dopisywany na bieżąco, „Piszę dalej…”, przycisk **Zatrzymaj**:
@@ -176,7 +181,7 @@ limitu mają podstawioną odpowiedź serwera (w tym samym formacie), żeby były
 
 ![Źródła pod odpowiedzią i przyciski Tak/Nie](img/ui/03-zrodla-i-oceny.png)
 
-**Klikalne numery źródeł i ostrzeżenie** — po kliknięciu [3] w ostrzeżeniu źródło 3 jest
+**Klikalne przypisy i ostrzeżenie** — po kliknięciu przypisu 3 w ostrzeżeniu źródło 3 jest
 podświetlone i ma fokus; wpis FAQ z plakietką, stary komunikat wyróżniony:
 
 ![Cytowania, ostrzeżenie o nieaktualnym komunikacie i lista źródeł](img/ui/12-cytowania-i-ostrzezenie.png)
@@ -217,7 +222,7 @@ podświetlone i ma fokus; wpis FAQ z plakietką, stary komunikat wyróżniony:
 
 | Wymaganie | Rozwiązanie |
 |---|---|
-| Kontrast (1.4.3, 1.4.11) | Kolory jako tokeny w `web/src/styles.css` (5.1), sprawdzone dla obu motywów: tekst 16,5:1 / 14,5:1, tekst pomocniczy 7,1:1 / 7,9:1 (na szarym tle pytania 6,3:1 / 6,9:1), akcent (linki, [n]) 9,0:1 / 8,1:1, ostrzeżenie 5,2:1 / 8,2:1, obramowania pól i przycisków 4,3:1 / 5,2:1. W trybie wysokiego kontrastu Windows (`forced-colors`) pytanie, bloki stanu i panel ustawień dostają systemowe obramowanie, a wskazane źródło — obwódkę `Highlight` |
+| Kontrast (1.4.3, 1.4.11) | Kolory jako tokeny w `web/src/styles.css` (5.1), sprawdzone dla obu motywów: tekst 16,2:1 / 14,4:1, tekst pomocniczy 7,1:1 / 7,3:1 (na tle bloku stanu 6,4:1 / 6,6:1), akcent (linki, przypisy) 8,7:1 / 8,3:1, ostrzeżenie 5,5:1 / 8,3:1 (na jego tle 5,0:1 / 7,0:1), obramowanie pola pytania 4,4:1 / 5,0:1. Ramki przycisków są ozdobne (przycisk rozpoznaje się po tekście, 1.4.11 ich nie wymaga). W trybie wysokiego kontrastu Windows (`forced-colors`) przyciski, bloki stanu i panel ustawień dostają systemowe obramowanie, przykładowe pytania — systemową linię pod spodem, a wskazane źródło — obwódkę `Highlight` |
 | Obsługa klawiaturą (2.1.1, 2.4.3, 2.4.7) | Wszystko to natywne `button`/`a`/`input`/`textarea`/`details`; kolejność Tab: skip link → **Ustawienia** → **Nowa rozmowa** → rozmowa (przewijalna klawiszami strzałek) → przyciski w turach → pole pytania. Fokus: ciemna obwódka 3 px na żółtej (w ciemnym motywie żółta) — widoczna na każdym tle i odróżnia się od bordowych linków. Panel ustawień to wzorzec disclosure (`aria-expanded`, `aria-controls`), `Esc` zamyka go i oddaje fokus. Klik numeru [n] przenosi fokus na źródło. Po kliknięciu wydziału i „Spróbuj ponownie” fokus wraca do pola pytania |
 | Strumieniowana odpowiedź (4.1.3) | Ukryty region `aria-live="polite"`, `aria-relevant="additions"`. Czytanie każdego tokenu byłoby nieużywalne, więc tokeny są zbierane i do regionu trafia każde **zakończone zdanie** jako nowy element (czytnik je kolejkuje), bez znaczników Markdownu i bez listy adresów „Źródła:”. Do tego komunikaty stanu: „Szukam na stronach uczelni…”, „Znalazłem strony: 5. Piszę odpowiedź…”, komunikat `refused`/`clarify`, „Zatrzymano generowanie odpowiedzi.”, błędy. Odpowiedź ma `aria-busy="true"` do końca strumienia. „Skopiowano.” i podziękowanie za ocenę są w `role="status"`. Logika: `web/src/useAnnouncer.ts` |
 | Nazwy elementów (1.3.1, 2.5.3, 4.1.2) | Pytanie w turze to nagłówek `h3` (nawigacja nagłówkami po rozmowie), źródła — `h4`; numer [n] to przycisk z nazwą „Źródło 3: <tytuł strony>”; „Tak”/„Nie” w grupie nazwanej widocznym pytaniem „Czy ta odpowiedź pomogła?”, z `aria-pressed`; motyw — `fieldset` z `legend`; linki do nowej karty z ukrytym dopiskiem „(otwiera się w nowej karcie)”; błędy z `role="alert"`, ostrzeżenie z `role="note"` |
@@ -253,10 +258,11 @@ kontrast policzony ze wzoru WCAG dla tokenów, resztę sprawdza e2e (5.5).
   `refused` z linkiem; `Esc` w trakcie odpowiedzi; `429` z odliczaniem; tryb ciemny;
   telefon 360/390/430 px (bez poziomego przewijania, nagłówek w jednym wierszu, pole przy
   dolnej krawędzi, cele dotyku ≥ 44 px); tekst 125%; brak błędów w konsoli. Zapisuje zrzuty
-  do `docs/img/ui/`. Wynik z 2026-11-24: wszystkie scenariusze OK.
+  do `docs/img/ui/`. Wynik z 2026-12-08 (po zmianie wyglądu z 5.7): wszystkie scenariusze OK.
 
 **Rozmiar.** Zbudowany JS + CSS (gzip): przed zmianami z 5.7 — 76,8 KB + 3,0 KB, po —
-79,3 KB + 3,9 KB (+3,3 KB), po drugiej iteracji — 79,6 KB + 4,3 KB (+4,1 KB). Bez nowych zależności.
+79,3 KB + 3,9 KB (+3,3 KB), po drugiej iteracji — 79,6 KB + 4,3 KB (+4,1 KB), po trzeciej
+(„akademicko”) — 79,6 KB + 4,6 KB (+4,4 KB). Bez nowych zależności i bez pobieranych fontów.
 
 ## 5.6 Terminal (CLI) — stany
 
@@ -307,7 +313,7 @@ Po odpowiedzi bot szuka z pełną nazwą wydziału i odpowiada już przez LLM-a.
     bo domyślne `cp1252` nie obsługuje polskich znaków. Dzięki temu interfejs działa
     poprawnie na każdym systemie.
 
-## 5.7 Co się zmieniło w interfejsie WWW i dlaczego (2026-11-24)
+## 5.7 Co się zmieniło w interfejsie WWW i dlaczego (2026-11-24, 2026-12-08)
 
 | Było | Jest | Dlaczego |
 |---|---|---|
@@ -362,3 +368,29 @@ Druga iteracja zostawia układ, kolory i treści, a zmienia detale:
 Cień mają tylko pole pytania i panel ustawień, czyli elementy leżące nad rozmową. Przejścia
 kolorów (120 ms) są wyłączane przy `prefers-reduced-motion`. Rozmiar po zmianie: JS + CSS
 79,6 KB + 4,3 KB (gzip), łącznie +4,1 KB od stanu sprzed pierwszej iteracji.
+
+### Trzecia iteracja: „bardziej akademicko” (2026-12-08)
+
+Druga wersja była spokojna, ale wyglądała jak każdy czat: bezszeryfowy krój systemowy,
+szare „pigułki” i ikonka aplikacji. Skoro czat i tak czyta się jak tekst z przypisami,
+trzecia iteracja składa go jak artykuł w czasopiśmie naukowym. Układ, kolor akcentu,
+treści, zachowanie i dostępność zostają; zmienia się typografia i detale.
+
+| Było | Jest | Dlaczego |
+|---|---|---|
+| Krój bezszeryfowy (Segoe UI, San Francisco, Roboto) | systemowy szeryf (Sitka / Cambria, Iowan Old Style / Charter, Source Serif), nadal bez pobierania | szeryf to głos tekstów naukowych; zero bajtów fontów |
+| Czysta biel i chłodne szarości | ciepły papier `#fbfaf6` i ciepłe szarości, ciemny motyw w ciepłej czerni | papier zamiast ekranu aplikacji |
+| Bordowy kwadrat-ikonka przy nazwie, linia pod nagłówkiem | sama nazwa „USBot” jak winieta, dopisek kursywą, podwójna linia pod spodem | ikonka wyglądała jak szablon aplikacji |
+| Przykładowe pytania na szarych wypełnieniach | spis treści: tytuł grupy kapitalikami nad ciemną linią, pytania jako wiersze z cienką linią | ekran powitalny jak strona tytułowa ze spisem treści |
+| Numery [1] w nawiasach | przypis w indeksie górnym przy słowie; nawiasy zostają w znacznikach (bez CSS i w kopii tekstu nadal „słowo [1]”) | tak wyglądają przypisy w druku |
+| „Źródła” małym szarym tekstem, numery w bordowych kwadratach | krótka linia nad listą, „Źródła” kapitalikami, numery „1.” w bordo, domena kursywą | lista źródeł czyta się jak bibliografia |
+| Szare przyciski bez ramek, promień 8 px | przyciski z cienką ramką, promień 4 px | mniej „aplikacyjnie”, bliżej druku |
+| Bloki stanu z grubą linią z lewej | pełna cienka ramka, tytuł kapitalikami | linia z jednej strony to szablonowy ozdobnik |
+| Etykiety pogrubione | etykiety sekcji kapitalikami, dopiski kursywą | hierarchia bez dodatkowych kolorów |
+
+Kontrast wszystkich nowych kolorów policzony ze wzoru WCAG (5.4); e2e przechodzi bez zmian
+w scenariuszach.
+
+![Przed trzecią iteracją: powitanie](img/ui/przed-3/01-powitanie.png)
+
+![Przed trzecią iteracją: odpowiedź i źródła](img/ui/przed-3/03-zrodla-i-oceny.png)
