@@ -102,11 +102,11 @@ klient. Każde zdarzenie to słownik gotowy do serializacji JSON:
 
 | Zdarzenie | Kiedy | Pola |
 |---|---|---|
-| `sources` | fragmenty przeszły próg, zaraz zostanie wywołany LLM | `sources`: strony z wyników wyszukiwania (każdy URL raz, z najlepszego fragmentu): `url`, `title`, `page_type`, `published_at`, `dist`, `rerank`, `outdated` (komunikat lub wydarzenie sprzed ponad roku) |
+| `sources` | fragmenty przeszły próg, zaraz zostanie wywołany LLM | `sources`: strony z wyników wyszukiwania (każdy URL raz, z najlepszego fragmentu): `url`, `title`, `page_type`, `published_at`, `dist`, `rerank`, `outdated` (komunikat lub wydarzenie sprzed ponad roku, chyba że pytanie dotyczy przeszłości) |
 | `token` | kolejny kawałek odpowiedzi LLM-a | `text` |
 | `refused` | żaden fragment nie przeszedł progu — bez wywołania LLM-a | `message` (stały tekst „Nie mam tej informacji…”) |
 | `clarify` | pytanie o dziekanat, a w 3 ostatnich pytaniach nie padł wydział; przy `CLARIFY_DETAILS=true` także pytanie o nieobecności lub brak oceny bez przedmiotu albo o konto bez systemu — bez wywołania LLM-a | `message`, `options`: `[{"code": "WNP", "name": "Wydział Nauk Przyrodniczych"}, …]` (przy przedmiocie pusta lista) |
-| `done` | zawsze na końcu | `answer`: pełny tekst odpowiedzi, który klient dopisuje do historii |
+| `done` | zawsze na końcu | `answer`: pełny tekst odpowiedzi, który klient dopisuje do historii — tokeny plus ostrzeżenie o starych komunikatach i lista `Źródła:` |
 
 Źródła są danymi z retrievalu, a nie tekstem wygenerowanym przez LLM — interfejs może
 je pokazać jako linki niezależnie od tego, czy model podał URL w treści. `cli.py`

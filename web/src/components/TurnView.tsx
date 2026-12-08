@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { parseAnswer, plainAnswer, sourceTitle } from "../answer";
+import { citedNumbers, outdatedNote, plainAnswer, sourceTitle } from "../answer";
 import { US_HOME } from "../config";
 import { CiteContext, Markdown, type CiteTarget } from "../markdown";
 import type { FacultyOption, Rating, Turn } from "../types";
@@ -25,7 +25,9 @@ const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce
 export function TurnView({ turn, isLast, busy, retryUntil, onChooseFaculty, onRetry, onRate }: Props) {
   const streaming = turn.status === "searching" || turn.status === "writing";
   const hasAnswer = turn.status === "writing" || turn.status === "done" || turn.status === "stopped";
-  const parsed = useMemo(() => parseAnswer(turn.answer), [turn.answer]);
+  const cited = useMemo(() => citedNumbers(turn.answer), [turn.answer]);
+  // Ostrzeżenie dopiero pod gotową odpowiedzią — w trakcie strumienia lista cytowań rośnie
+  const note = turn.status === "done" ? outdatedNote(turn.sources, cited) : null;
   const [target, setTarget] = useState<number | null>(null);
 
   // Podświetlenie źródła po kliknięciu [n] gaśnie po chwili
@@ -58,23 +60,23 @@ export function TurnView({ turn, isLast, busy, retryUntil, onChooseFaculty, onRe
 
       <article className="msg msg-bot" aria-label="Odpowiedź USBota" aria-busy={streaming}>
         {turn.status === "searching" && <p className="indicator">Szukam na stronach uczelni…</p>}
-        {turn.status === "writing" && !parsed.body && (
+        {turn.status === "writing" && !turn.answer && (
           <p className="indicator">Piszę odpowiedź na podstawie {pages(turn.sources.length)}…</p>
         )}
 
         <CiteContext.Provider value={cite}>
-          {hasAnswer && parsed.body && (
+          {hasAnswer && turn.answer && (
             <div className="answer">
-              <Markdown text={parsed.body} />
+              <Markdown text={turn.answer} />
             </div>
           )}
-          {turn.status === "writing" && parsed.body && <p className="indicator">Piszę dalej…</p>}
+          {turn.status === "writing" && turn.answer && <p className="indicator">Piszę dalej…</p>}
 
-          {hasAnswer && parsed.note && (
+          {note && (
             <div className="callout callout-warn" role="note">
               <p className="callout-title">Informacja może być nieaktualna</p>
               <p>
-                <Markdown text={parsed.note} inlineOnly />
+                <Markdown text={note} inlineOnly />
               </p>
             </div>
           )}
@@ -124,7 +126,7 @@ export function TurnView({ turn, isLast, busy, retryUntil, onChooseFaculty, onRe
           <SourceList
             sources={turn.sources}
             id={turn.id}
-            cited={parsed.cited}
+            cited={cited}
             final={!streaming}
             target={target}
           />

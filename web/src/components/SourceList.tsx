@@ -1,10 +1,5 @@
-import { domain, isFaq, sourceHref, sourceTitle } from "../answer";
+import { domain, formatDate, isFaq, KINDS, sourceHref, sourceTitle } from "../answer";
 import type { Source } from "../types";
-
-const KINDS: Record<string, string> = {
-  news: "komunikat",
-  event: "wydarzenie",
-};
 
 export const sourceDomId = (turnId: string, n: number) => `${turnId}-src-${n}`;
 
@@ -98,11 +93,4 @@ function SourceItem({ source: s, n, domId, target }: { source: Source; n: number
       </div>
     </li>
   );
-}
-
-function formatDate(iso: string): string {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime())
-    ? iso
-    : d.toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
 }

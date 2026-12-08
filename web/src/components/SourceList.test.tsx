@@ -5,7 +5,7 @@ import { SourceList } from "./SourceList";
 
 const source = (url: string, extra: Partial<Source> = {}): Source => ({
   url, title: "Tytuł", page_type: url.startsWith("faq://") ? "faq" : "static",
-  published_at: null, dist: 0.2, rerank: null, ...extra,
+  published_at: null, dist: 0.2, rerank: null, outdated: false, ...extra,
 });
 const render = (sources: Source[], cited: number[] = [1], final = true) =>
   renderToStaticMarkup(<SourceList sources={sources} id="t" cited={cited} final={final} />);

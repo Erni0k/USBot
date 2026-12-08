@@ -124,8 +124,8 @@ const intercept = async (respond) => {
   };
 };
 const sse = (events) => events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join("");
-// Odpowiedź w formacie serwera (usbot/core/citations.py): numery [n], ostrzeżenie o starym
-// komunikacie i lista „Źródła:” w ostatnim tokenie. Źródła jak w odpowiedzi API z 2026-11-24.
+// Odpowiedź w formacie serwera (usbot/core/citations.py): numery [n] w tokenach, a ostrzeżenie
+// o starym komunikacie i lista „Źródła:” tylko w `done.answer`. Źródła jak w odpowiedzi API z 2026-11-24.
 const CITED_SOURCES = [
   { url: "https://us.edu.pl/student/wsparcie-i-fundusze/swiadczenia-stypendia-i-zapomoga/stypendium-socjalne", title: "stypendium socjalne | Student", page_type: "student", published_at: "2019-11-01T20:46:49+00:00", dist: 0.234, rerank: null, outdated: false },
   { url: "faq://f12#https://us.edu.pl/student/wsparcie-i-fundusze/swiadczenia-stypendia-i-zapomoga", title: "FAQ: Do kiedy składa się wniosek o stypendium socjalne?", page_type: "faq", published_at: null, dist: 0.25, rerank: null, outdated: false },
@@ -135,9 +135,11 @@ const CITED_SOURCES = [
 const CITED_TOKENS = [
   "Próg dochodu uprawniający do stypendium socjalnego wynosi **2099,70 zł** netto na osobę w rodzinie [4]. ",
   "Wniosek składa się w USOSweb do 10. dnia miesiąca [2]. We wcześniejszym komunikacie podawano inną kwotę [3].",
-  "\n\n**Uwaga:** źródło [3] (komunikat z 24 marca 2025 r.) ma ponad rok, więc informacje mogą być nieaktualne. Sprawdź je na us.edu.pl." +
-    `\n\nŹródła:\n[2] FAQ (wpis sprawdzony ręcznie): https://us.edu.pl/student/wsparcie-i-fundusze/swiadczenia-stypendia-i-zapomoga\n[3] ${CITED_SOURCES[2].url}\n[4] ${CITED_SOURCES[3].url}`,
 ];
+const CITED_DONE =
+  CITED_TOKENS.join("") +
+  "\n\n**Uwaga:** źródło [3] (komunikat z 24 marca 2025 r.) ma ponad rok, więc informacje mogą być nieaktualne. Sprawdź je na us.edu.pl." +
+  `\n\nŹródła:\n[2] FAQ (wpis sprawdzony ręcznie): https://us.edu.pl/student/wsparcie-i-fundusze/swiadczenia-stypendia-i-zapomoga\n[3] ${CITED_SOURCES[2].url}\n[4] ${CITED_SOURCES[3].url}`;
 const failures = [];
 const check = (cond, msg) => {
   console.log((cond ? "  OK   " : "  FAIL ") + msg);
@@ -233,7 +235,7 @@ const scenarios = {
     check(live > 2, `region aria-live: ${live} komunikatów (zdania)`);
     await evaluate(`document.querySelector('.answer-actions').scrollIntoView({block:'end'})`);
     await shot("03-zrodla-i-oceny");
-    const stored = await evaluate(`JSON.parse(sessionStorage.getItem('usbot.conversation')||'[]').length`);
+    const stored = await evaluate(`JSON.parse(sessionStorage.getItem('usbot.conversation.v2')||'[]').length`);
     check(stored === 1, "rozmowa w sessionStorage");
     await load();
     check(await evaluate(`document.querySelectorAll('.turn').length === 1`), "rozmowa przetrwała odświeżenie");
@@ -252,7 +254,7 @@ const scenarios = {
           sse([
             { type: "sources", sources: CITED_SOURCES },
             ...CITED_TOKENS.map((text) => ({ type: "token", text })),
-            { type: "done", answer: CITED_TOKENS.join("") },
+            { type: "done", answer: CITED_DONE },
           ]),
         ).toString("base64"),
       }),

@@ -1,38 +1,8 @@
 import type { Source } from "./types";
 
-/**
- * Koniec odpowiedzi z serwera (usbot/core/citations.py): po treści może być ostrzeżenie
- * „**Uwaga:** źródło [2] (komunikat z …) ma ponad rok, więc informacje mogą być nieaktualne…”,
- * a na samym końcu lista „Źródła:\n[1] adres”. Strona pokazuje źródła jako listę pod
- * odpowiedzią, więc stopkę wycinamy z tekstu, a ostrzeżenie wyświetlamy jako osobny blok.
- * Tekst w turze i w historii dla API zostaje bez zmian.
- */
-const FOOTER = /\n*Źródła:\n(?:\[\d+\][^\n]*(?:\n|$))*\s*$/;
-// Strumień: nagłówek stopki już przyszedł, adresy jeszcze nie
-const FOOTER_START = /\n*Źródła:?\s*$/;
-const NOTE = /\n*\*\*Uwaga:\*\*\s+([^\n]*nieaktualne[^\n]*)\s*$/;
 const CITATION = /\[\s*(\d{1,2}(?:\s*,\s*\d{1,2})*)\s*\](?!\()/g;
 
-export interface ParsedAnswer {
-  /** Treść do wyświetlenia (Markdown), bez stopki i ostrzeżenia. */
-  body: string;
-  /** Ostrzeżenie o starych komunikatach, bez „**Uwaga:**”, od wielkiej litery. */
-  note: string | null;
-  /** Numery źródeł użyte w treści, rosnąco (numer n = sources[n - 1]). */
-  cited: number[];
-}
-
-export function parseAnswer(text: string): ParsedAnswer {
-  let body = text.replace(FOOTER, "").replace(FOOTER_START, "");
-  let note: string | null = null;
-  const m = NOTE.exec(body);
-  if (m) {
-    note = m[1].charAt(0).toUpperCase() + m[1].slice(1);
-    body = body.slice(0, m.index);
-  }
-  return { body: body.trimEnd(), note, cited: citedNumbers(body) };
-}
-
+/** Numery źródeł użyte w tekście, rosnąco (numer n = sources[n - 1]). */
 export function citedNumbers(text: string): number[] {
   const out = new Set<number>();
   for (const m of text.matchAll(CITATION)) for (const n of m[1].split(",")) out.add(Number(n));
@@ -69,12 +39,44 @@ export function domain(url: string): string {
   }
 }
 
+/** Rodzaje stron z datą publikacji; przy stronach informacyjnych data to data utworzenia. */
+export const KINDS: Record<string, string> = {
+  news: "komunikat",
+  event: "wydarzenie",
+};
+
+/** „22 marca 2024” */
+export function formatDate(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? iso
+    : d.toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
+}
+
+/**
+ * Ostrzeżenie pod odpowiedzią, gdy cytuje źródła oznaczone przez serwer jako `outdated`
+ * (stary komunikat przy pytaniu o bieżące zasady); null, gdy nie ma czego ostrzegać.
+ * Numery [n] zostają — Markdown robi z nich przyciski do źródeł.
+ */
+export function outdatedNote(sources: Source[], cited: number[]): string | null {
+  const old = cited.filter((n) => sources[n - 1]?.outdated);
+  if (old.length === 0) return null;
+  const describe = (n: number) => {
+    const s = sources[n - 1];
+    return `[${n}] (${KINDS[s.page_type] ?? "strona"} z ${formatDate(s.published_at ?? "")} r.)`;
+  };
+  const subject =
+    old.length === 1 ? `Źródło ${describe(old[0])} ma` : `Źródła ${old.map(describe).join(", ")} mają`;
+  return `${subject} ponad rok, więc informacje mogą być nieaktualne. Sprawdź je na us.edu.pl.`;
+}
+
 /**
  * Odpowiedź do schowka: zwykły tekst bez znaczników Markdownu, z ostrzeżeniem i listą
  * cytowanych źródeł z adresami — żeby dało się ją wkleić do notatki albo maila.
  */
 export function plainAnswer(answer: string, sources: Source[]): string {
-  const { body, note, cited } = parseAnswer(answer);
+  const cited = citedNumbers(answer);
+  const note = outdatedNote(sources, cited);
   const plain = (t: string) =>
     t
       .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, "$1 ($2)")
@@ -82,7 +84,7 @@ export function plainAnswer(answer: string, sources: Source[]): string {
       .replace(/`([^`]+)`/g, "$1")
       .replace(/^#{1,6}\s+/gm, "")
       .replace(/^\s*[*+]\s+/gm, "- ");
-  const parts = [plain(body).trim()];
+  const parts = [plain(answer).trim()];
   if (note) parts.push(`Uwaga: ${plain(note)}`);
   const list = cited
     .filter((n) => n >= 1 && n <= sources.length)

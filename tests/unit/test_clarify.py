@@ -48,7 +48,7 @@ def test_etykieta_wpisu_faq():
 
 
 def test_stopka_z_faq_jest_usuwana_z_historii():
-    footer = sources_footer([1], {"faq://f05": 1})
+    footer = sources_footer([1], [{"url": "faq://f05"}])
     assert "[1] FAQ" in footer
     history = [{"role": "assistant", "content": f"Odpowiedź [1].{footer}"}]
     assert without_citations(history)[0]["content"] == "Odpowiedź."

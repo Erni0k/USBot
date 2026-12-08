@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getFaculties, HttpError, streamChat } from "./api";
 import { MAX_MESSAGE_CHARS } from "./config";
 import { buildHistory, loadTurns, saveTurns } from "./history";
-import type { ChatEvent, Turn } from "./types";
+import { citedNumbers, outdatedNote } from "./answer";
+import type { ChatEvent, Source, Turn } from "./types";
 import { useAnnouncer } from "./useAnnouncer";
 
 let seq = 0;
@@ -52,9 +53,13 @@ export function useChat() {
       announcer.reset();
       announcer.say("Szukam na stronach uczelni…");
 
+      // Tekst i źródła tej tury do ostrzeżenia czytanego na końcu (stan Reacta jest asynchroniczny)
+      let answer = "";
+      let sources: Source[] = [];
       const onEvent = (ev: ChatEvent) => {
         switch (ev.type) {
           case "sources":
+            sources = ev.sources;
             update(id, (t) => ({ ...t, status: "writing", sources: ev.sources }));
             announcer.say(
               ev.sources.length === 1
@@ -63,9 +68,9 @@ export function useChat() {
             );
             break;
           case "token":
+            answer += ev.text;
             update(id, (t) => ({ ...t, answer: t.answer + ev.text }));
-            // Ostatni token kończy się listą „Źródła:” z adresami — jest pod odpowiedzią, nie czytamy adresów
-            announcer.stream(ev.text.replace(/\n*Źródła:\n[\s\S]*$/, ""));
+            announcer.stream(ev.text);
             break;
           case "refused":
             update(id, (t) => ({ ...t, status: "refused", answer: ev.message }));
@@ -84,14 +89,18 @@ export function useChat() {
                 .then((options) => update(id, (t) => (t.clarify ? { ...t, clarify: { ...t.clarify, options } } : t)))
                 .catch(() => undefined); // bez przycisków użytkownik może wpisać skrót wydziału
             break;
-          case "done":
+          case "done": {
+            // `done.answer` to tokeny plus ostrzeżenie i lista „Źródła:” — strona pokazuje je
+            // z `sources`, więc w turze zostaje tekst z tokenów
             update(id, (t) => ({
               ...t,
-              answer: ev.answer,
               status: t.status === "refused" || t.status === "clarify" ? t.status : "done",
             }));
             announcer.flush();
+            const note = outdatedNote(sources, citedNumbers(answer));
+            if (note) announcer.say(`Uwaga: ${note}`);
             break;
+          }
           case "error":
             update(id, (t) => ({ ...t, status: "error", error: { code: ev.code, message: ev.message } }));
             announcer.flush();

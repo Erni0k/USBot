@@ -28,9 +28,12 @@ def print_reply(events: Iterable[Event]) -> str:
     """Wypisuje odpowiedź ze strumienia zdarzeń; zwraca tekst do historii (`done.answer`).
 
     Źródła (`sources`) nie są wypisywane osobno — lista cytowanych stron kończy odpowiedź.
+    Ostrzeżenie o starych komunikatach i tę listę ma tylko `done.answer` (za tokenami),
+    więc po strumieniu wypisujemy jego niewypisaną końcówkę.
     „Bot: ” pojawia się przed wywołaniem LLM-a (zdarzenie `sources`), tak jak wcześniej.
     """
     answer = ""
+    printed = ""
     streaming = False
     for event in events:
         if event["type"] in ("refused", "clarify"):
@@ -40,10 +43,11 @@ def print_reply(events: Iterable[Event]) -> str:
             streaming = True
         elif event["type"] == "token":
             print(event["text"], end="", flush=True)
+            printed += event["text"]
         elif event["type"] == "done":
             answer = event["answer"]
             if streaming:
-                print("\n")
+                print(answer.removeprefix(printed) + "\n")
     return answer
 
 

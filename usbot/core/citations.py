@@ -6,7 +6,8 @@ spoza kontekstu jest usuwany ze strumienia, a adres zawsze pochodzi z wyników w
 """
 import re
 from collections.abc import Sequence
-from datetime import date
+from datetime import date, datetime
+from typing import TypedDict
 
 from usbot.core.models import Chunk, Message
 
@@ -38,12 +39,41 @@ def source_label(url: str) -> str:
     return f"{FAQ_LABEL}: {page}" if page else FAQ_LABEL
 
 
-def source_numbers(chunks: Sequence[Chunk]) -> dict[str, int]:
-    """Numer każdej strony (od 1, w kolejności wyników); fragmenty jednej strony dzielą numer."""
-    numbers: dict[str, int] = {}
+class Source(TypedDict):
+    url: str
+    title: str | None
+    page_type: str | None
+    published_at: str | None   # ISO 8601
+    dist: float
+    rerank: float | None
+    outdated: bool             # stary komunikat lub wydarzenie, o którym trzeba ostrzec
+
+
+def pages(chunks: Sequence[Chunk]) -> list[Chunk]:
+    """Każda strona raz (jej najlepszy fragment), w kolejności wyników; numer = pozycja + 1."""
+    first: dict[str, Chunk] = {}
     for c in chunks:
-        numbers.setdefault(c.url, len(numbers) + 1)
-    return numbers
+        first.setdefault(c.url, c)
+    return list(first.values())
+
+
+def source_numbers(chunks: Sequence[Chunk]) -> dict[str, int]:
+    """Numer każdej strony (od 1); fragmenty jednej strony dzielą numer."""
+    return {c.url: n for n, c in enumerate(pages(chunks), 1)}
+
+
+def sources(chunks: Sequence[Chunk], today: date, *, warn_outdated: bool) -> list[Source]:
+    """Lista źródeł odpowiedzi: n-te źródło to [n] w tekście (source_numbers()).
+
+    `outdated` dostają stare komunikaty (is_outdated()) tylko przy `warn_outdated` — przy
+    pytaniu o przeszłość stary komunikat jest właśnie tym, o co chodzi.
+    """
+    return [{
+        "url": c.url, "title": c.title, "page_type": c.page_type,
+        "published_at": c.published_at.isoformat() if c.published_at else None,
+        "dist": float(c.dist), "rerank": c.rerank,
+        "outdated": warn_outdated and is_outdated(c, today),
+    } for c in pages(chunks)]
 
 
 class CitationFilter:
@@ -76,10 +106,9 @@ class CitationFilter:
         return _CITATION.sub(self._replace, text)
 
 
-def sources_footer(cited: Sequence[int], numbers: dict[str, int]) -> str:
+def sources_footer(cited: Sequence[int], srcs: Sequence[Source]) -> str:
     """Lista cytowanych stron dopisywana po odpowiedzi; pusta, gdy model nic nie zacytował."""
-    urls = {n: url for url, n in numbers.items()}
-    lines = [f"[{n}] {source_label(urls[n])}" for n in sorted(cited)]
+    lines = [f"[{n}] {source_label(srcs[n - 1]['url'])}" for n in sorted(cited)]
     return f"\n\n{FOOTER_HEADING}\n" + "\n".join(lines) if lines else ""
 
 
@@ -94,27 +123,23 @@ def is_outdated(chunk: Chunk, today: date) -> bool:
             and (today - chunk.published_at.date()).days > OUTDATED_DAYS)
 
 
-def outdated_note(cited: Sequence[int], numbers: dict[str, int], chunks: Sequence[Chunk],
-                  today: date) -> str:
-    """Ostrzeżenie dopisywane przed stopką, gdy odpowiedź cytuje stare komunikaty.
+def outdated_note(cited: Sequence[int], srcs: Sequence[Source]) -> str:
+    """Ostrzeżenie dopisywane przed stopką, gdy odpowiedź cytuje źródła z `outdated`.
 
     Prompt każe modelowi podawać rok takich komunikatów, ale robi to nieregularnie
     (docs/testy.md, 6.14), więc ostrzeżenie dopisuje kod. Pusty tekst, gdy nic starego.
     """
-    by_url = {}
-    for c in chunks:
-        by_url.setdefault(c.url, c)
-    urls = {n: url for url, n in numbers.items()}
-    old = [(n, by_url[urls[n]]) for n in sorted(cited) if is_outdated(by_url[urls[n]], today)]
+    old = [n for n in sorted(cited) if srcs[n - 1]["outdated"]]
     if not old:
         return ""
 
-    def describe(n: int, c: Chunk) -> str:
-        d = c.published_at.date()
-        return f"[{n}] ({_KINDS[c.page_type]} z {d.day} {_MONTHS[d.month - 1]} {d.year} r.)"
+    def describe(n: int) -> str:
+        s = srcs[n - 1]
+        d = datetime.fromisoformat(s["published_at"]).date()
+        return f"[{n}] ({_KINDS[s['page_type']]} z {d.day} {_MONTHS[d.month - 1]} {d.year} r.)"
 
-    subject = (f"źródło {describe(*old[0])} ma" if len(old) == 1
-               else "źródła " + ", ".join(describe(*o) for o in old) + " mają")
+    subject = (f"źródło {describe(old[0])} ma" if len(old) == 1
+               else "źródła " + ", ".join(map(describe, old)) + " mają")
     return (f"\n\n{OUTDATED_HEADING} {subject} ponad rok, więc informacje mogą być nieaktualne. "
             "Sprawdź je na us.edu.pl.")
 

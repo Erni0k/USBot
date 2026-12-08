@@ -42,12 +42,13 @@ def test_niedomkniety_nawias_na_koncu_odpowiedzi_nie_ginie():
 
 
 def test_stopka_tylko_cytowanych_stron_rosnaco():
-    assert sources_footer([2, 1], {"https://a": 1, "https://b": 2, "https://c": 3}) == (
+    srcs = [{"url": "https://a"}, {"url": "https://b"}, {"url": "https://c"}]
+    assert sources_footer([2, 1], srcs) == (
         "\n\nŹródła:\n[1] https://a\n[2] https://b")
 
 
 def test_bez_cytatow_nie_ma_stopki():
-    assert sources_footer([], {"https://a": 1}) == ""
+    assert sources_footer([], [{"url": "https://a"}]) == ""
 
 
 def test_historia_dla_llm_bez_numerow_i_stopki():

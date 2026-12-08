@@ -2,7 +2,8 @@ import { HISTORY_TURNS, MAX_HISTORY_CHARS, MAX_HISTORY_MESSAGES } from "./config
 import type { HistoryMessage, Turn } from "./types";
 
 /**
- * Historia wysyłana do API z zakończonych tur (docs/api.md, 3.1): pytanie i `done.answer`
+ * Historia wysyłana do API z zakończonych tur (docs/api.md, 3.1): pytanie i tekst odpowiedzi
+ * z tokenów, bez dopisków z `done.answer` — serwer i tak je wycina
  * (przy `refused`/`clarify` — ich komunikat); po `error` samo pytanie; przerwana odpowiedź —
  * pytanie i to, co zdążyło się wygenerować (użytkownik to widzi, więc model też powinien).
  * Wysyłamy tylko ostatnie tury, w limicie liczby wiadomości i znaków.
@@ -44,7 +45,8 @@ function replyFor(t: Turn): string | null {
   }
 }
 
-const STORAGE_KEY = "usbot.conversation";
+// v2: odpowiedź z tokenów; v1 trzymała `done.answer` z ostrzeżeniem i listą „Źródła:”
+const STORAGE_KEY = "usbot.conversation.v2";
 
 /** Rozmowa w sessionStorage — przetrwa odświeżenie, znika po zamknięciu karty. */
 export function loadTurns(): Turn[] {

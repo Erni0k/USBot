@@ -7,8 +7,8 @@ export interface Source {
   published_at: string | null;
   dist: number;
   rerank: number | null;
-  /** Komunikat lub wydarzenie opublikowane ponad rok temu. */
-  outdated?: boolean;
+  /** Stary komunikat lub wydarzenie, o którym trzeba ostrzec (nie przy pytaniu o przeszłość). */
+  outdated: boolean;
 }
 
 export interface FacultyOption {

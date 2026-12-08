@@ -10,15 +10,17 @@ Odpowiedź to strumień zdarzeń (słowników gotowych do JSON-a, np. dla SSE/We
 
 `done.answer` to tekst, który klient dopisuje do historii jako wiadomość asystenta
 (przy `refused`/`clarify` — ich `message`). Źródła pochodzą z wyników wyszukiwania,
-nie z tekstu LLM-a: model cytuje numery fragmentów, a ostatni token to lista cytowanych
-stron (usbot/core/citations.py). ChatService nie trzyma stanu rozmowy — historię prowadzi klient.
+nie z tekstu LLM-a: model cytuje numery fragmentów. `done.answer` to tokeny plus
+ostrzeżenie o starych komunikatach i lista cytowanych stron (usbot/core/citations.py);
+tych dopisków nie ma w tokenach — klient z interfejsem pokazuje je z `sources`.
+ChatService nie trzyma stanu rozmowy — historię prowadzi klient.
 """
 from collections.abc import Callable, Iterator, Sequence
 from datetime import date
 from typing import Literal, TypedDict
 
-from usbot.core.citations import (CitationFilter, is_outdated, outdated_note, source_numbers,
-                                  sources_footer, without_citations)
+from usbot.core.citations import (CitationFilter, Source, outdated_note, sources, sources_footer,
+                                  without_citations)
 from usbot.core.clarify import needs_detail
 from usbot.core.faculties import CLARIFY_MESSAGE, expand_faculties, faculty_options, needs_faculty
 from usbot.core.models import Chunk, Message
@@ -27,16 +29,6 @@ from usbot.core.scope import asks_about_past
 from usbot.core.slang import expand_slang
 from usbot.core.tokens import fits
 from usbot.ports import ChatLLM, Retriever
-
-
-class Source(TypedDict):
-    url: str
-    title: str | None
-    page_type: str | None
-    published_at: str | None   # ISO 8601
-    dist: float
-    rerank: float | None
-    outdated: bool             # komunikat lub wydarzenie sprzed ponad roku
 
 
 class FacultyOption(TypedDict):
@@ -89,19 +81,6 @@ def cutoff(chunks: Sequence[Chunk], max_distance: float | None,
         return max_distance is None or c.dist <= max_distance
 
     return [c for c in chunks if keep(c)]
-
-
-def sources(chunks: Sequence[Chunk], today: date) -> list[Source]:
-    """Strony z wyników, każda raz (z najlepszego fragmentu), w kolejności wyników."""
-    out: dict[str, Source] = {}
-    for c in chunks:
-        if c.url not in out:
-            out[c.url] = {
-                "url": c.url, "title": c.title, "page_type": c.page_type,
-                "published_at": c.published_at.isoformat() if c.published_at else None,
-                "dist": float(c.dist), "rerank": c.rerank, "outdated": is_outdated(c, today),
-            }
-    return list(out.values())
 
 
 def drop_order(chunks: Sequence[Chunk], question: str, today: date) -> Chunk:
@@ -158,14 +137,14 @@ class ChatService:
         chunks = self.retriever.search(queries, self.top_k)
         return cutoff(chunks, self.max_distance, self.min_rerank_score)
 
-    def fit_prompt(self, chunks: list[Chunk], messages: list[Message]) -> tuple[list[Chunk], list[Message]]:
+    def fit_prompt(self, chunks: list[Chunk], messages: list[Message],
+                   today: date) -> tuple[list[Chunk], list[Message]]:
         """Fragmenty i prompt, który zmieści się w `prompt_max_tokens`.
 
         Za długi prompt zostawia za mało miejsca na odpowiedź w limicie kontekstu Ollamy i ją
         ucina (docs/testy.md, 6.13). Najpierw odpadają fragmenty (zostaje co najmniej
         jeden; drop_order()), potem najstarsze tury historii (zostaje ostatnie pytanie).
         """
-        today = self.today()
         question = messages[-1]["content"] if messages else ""
 
         def build(cs: list[Chunk], ms: list[Message]) -> list[Message]:
@@ -211,18 +190,19 @@ class ChatService:
             yield {"type": "done", "answer": NO_INFO}
             return
 
-        chunks, prompt = self.fit_prompt(chunks, without_citations(messages))
-        yield {"type": "sources", "sources": sources(chunks, self.today())}
-        numbers = source_numbers(chunks)
-        citations = CitationFilter(len(numbers))
+        today = self.today()
+        chunks, prompt = self.fit_prompt(chunks, without_citations(messages), today)
+        srcs = sources(chunks, today, warn_outdated=not asks_about_past(question, today))
+        yield {"type": "sources", "sources": srcs}
+        citations = CitationFilter(len(srcs))
         parts: list[str] = []
         for raw in self.llm.stream(prompt):
             if text := citations.feed(raw):
                 parts.append(text)
                 yield {"type": "token", "text": text}
-        note = ("" if asks_about_past(question, self.today())
-                else outdated_note(citations.cited, numbers, chunks, self.today()))
-        if text := citations.flush() + note + sources_footer(citations.cited, numbers):
+        if text := citations.flush():
             parts.append(text)
             yield {"type": "token", "text": text}
-        yield {"type": "done", "answer": "".join(parts)}
+        cited = citations.cited
+        yield {"type": "done",
+               "answer": "".join(parts) + outdated_note(cited, srcs) + sources_footer(cited, srcs)}
