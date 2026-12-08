@@ -64,10 +64,7 @@ function SourceItem({ source: s, n, domId, target }: { source: Source; n: number
   const kind = KINDS[s.page_type];
   return (
     <li className={target ? "source-card is-target" : "source-card"} id={domId} tabIndex={-1}>
-      <span className="source-num">
-        {n}
-        <span className="sr-only">.</span>
-      </span>
+      <span className="source-num">{n}.</span>
       <div className="source-body">
         {href ? (
           <a href={href} target="_blank" rel="noopener noreferrer" className="source-link">

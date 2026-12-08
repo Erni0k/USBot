@@ -152,7 +152,14 @@ function inline(text: string, prefix = "", links = true): ReactNode[] {
       out.push(<SafeLink key={key()} href={trimmed}>{trimmed}</SafeLink>);
       if (trimmed.length < url.length) out.push(url.slice(trimmed.length));
     } else if (em) out.push(<em key={key()}>{inline(em.slice(1, -1), key(), links)}</em>);
-    else if (cite && links) out.push(<Citation key={key()} numbers={cite.slice(1, -1).split(",").map(Number)} />);
+    else if (cite && links) {
+      // Odstęp przed [n] przechodzi do przypisu: indeks górny przylega do słowa, a bez CSS
+      // tekst nadal czyta się „słowo [1]”
+      const prev = out[out.length - 1];
+      const lead = typeof prev === "string" ? (/\s+$/.exec(prev)?.[0] ?? "") : "";
+      if (lead) out[out.length - 1] = (prev as string).slice(0, -lead.length);
+      out.push(<Citation key={key()} lead={lead} numbers={cite.slice(1, -1).split(",").map(Number)} />);
+    }
     else out.push(all);
     last = start + all.length;
   }
@@ -179,13 +186,13 @@ export interface CiteTarget {
 export const CiteContext = createContext<CiteTarget | null>(null);
 
 /** [1, 2] — każdy istniejący numer to przycisk przewijający do źródła. */
-function Citation({ numbers }: { numbers: number[] }) {
+function Citation({ numbers, lead = "" }: { numbers: number[]; lead?: string }) {
   const target = useContext(CiteContext);
   const valid = target ? numbers.filter((n) => n >= 1 && n <= target.count) : [];
-  if (!target || valid.length === 0) return <>[{numbers.join(", ")}]</>;
+  if (!target || valid.length === 0) return <>{lead}[{numbers.join(", ")}]</>;
   return (
-    <span className="cite-group">
-      [
+    <sup className="cite-group">
+      <span className="cite-bracket">{lead}[</span>
       {valid.map((n, i) => (
         <Fragment key={n}>
           {i > 0 && ", "}
@@ -199,7 +206,7 @@ function Citation({ numbers }: { numbers: number[] }) {
           </button>
         </Fragment>
       ))}
-      ]
-    </span>
+      <span className="cite-bracket">]</span>
+    </sup>
   );
 }

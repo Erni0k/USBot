@@ -8,23 +8,24 @@
   color-scheme: light dark;
 
   /* kolory (jasny, ciemny); kontrast na --bg */
-  --bg: light-dark(#ffffff, #17191c);
-  --bg-subtle: light-dark(#f3f2f1, #22252a);
-  --bg-hover: light-dark(#e9e8e6, #2c3036); /* tło pod kursorem: przyciski, wiersze źródeł */
-  --shadow-color: light-dark(rgb(29 31 35 / 10%), rgb(0 0 0 / 45%));
-  --text: light-dark(#1d1f23, #e8e9eb); /* 16.5:1 / 14.5:1 */
-  --text-muted: light-dark(#545961, #a9aeb6); /* 7.1:1 / 7.9:1, na --bg-subtle 6.3 / 6.9 */
-  --line: light-dark(#d6d9de, #3a3e45); /* linie dekoracyjne */
-  --border: light-dark(#767b84, #868b94); /* pola i przyciski: 4.3:1 / 5.2:1 */
-  --accent: light-dark(#8b1e2e, #eb9aa5); /* jedyny akcent: linki, przycisk główny, [n]; 9.0 / 8.1 */
+  /* papier i atrament: ciepła biel czasopisma, w ciemnym motywie ciepła czerń */
+  --bg: light-dark(#fbfaf6, #191714);
+  --bg-subtle: light-dark(#f2efe7, #24211d);
+  --bg-hover: light-dark(#e8e4d9, #2f2b26); /* tło pod kursorem: przyciski, wiersze źródeł */
+  --shadow-color: light-dark(rgb(43 36 26 / 10%), rgb(0 0 0 / 45%));
+  --text: light-dark(#1f1c18, #ebe6dc); /* 16.2:1 / 14.4:1 */
+  --text-muted: light-dark(#5b554b, #aca597); /* 7.1:1 / 7.3:1, na --bg-subtle 6.4 / 6.6 */
+  --line: light-dark(#dcd5c7, #3d3831); /* linie dekoracyjne: reguły, podkreślenia wierszy */
+  --border: light-dark(#7b7468, #8d8679); /* pole pytania: 4.4:1 / 5.0:1 */
+  --accent: light-dark(#8b1e2e, #eb9aa5); /* jedyny akcent: linki, przycisk główny, przypisy; 8.7 / 8.3 */
   --accent-hover: light-dark(#6c1623, #f4bcc4);
-  --accent-subtle: light-dark(#f6e9eb, #3a2428); /* numer źródła, wskazane źródło; akcent na nim 8.1 / 7.0 */
-  --on-accent: light-dark(#ffffff, #17191c);
-  --warn: light-dark(#a35a00, #e0a650); /* 5.2 / 8.2 */
-  --warn-bg: light-dark(#fdf3e1, #2e2513);
+  --accent-subtle: light-dark(#f4e5e3, #3a2527); /* wskazane źródło, zaznaczenie; akcent na nim 7.4 / 6.6 */
+  --on-accent: light-dark(#ffffff, #191714);
+  --warn: light-dark(#9a5500, #e0a650); /* 5.5 / 8.3, na --warn-bg 5.0 / 7.0 */
+  --warn-bg: light-dark(#faefd9, #2e2513);
   --danger: light-dark(#b3261e, #f2a59c);
-  --focus-inner: light-dark(#ffbf47, #17191c);
-  --focus-outer: light-dark(#1d1f23, #ffbf47); /* 16.5 / 10.7 */
+  --focus-inner: light-dark(#ffbf47, #191714);
+  --focus-outer: light-dark(#1f1c18, #ffbf47);
 
   /* odstępy */
   --space-1: 0.25rem;
@@ -37,23 +38,27 @@
 
   /* kształt: promień kontrolek i większy dla elementów „nad” treścią (pole pytania, panel);
      cień tylko tam, gdzie coś faktycznie leży nad rozmową */
-  --radius: 0.5rem;
-  --radius-lg: 0.875rem;
+  --radius: 0.25rem;
+  --radius-lg: 0.375rem;
   --shadow-float: 0 1px 2px var(--shadow-color), 0 6px 20px var(--shadow-color);
   --ease: 120ms ease-out;
   --border-width: 1px;
   --rule: var(--border-width) solid var(--line);
 
-  /* typografia: fonty systemowe, hierarchię robią rozmiar i grubość */
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* typografia: szeryfowy krój systemowy jak w czasopiśmie naukowym (bez pobierania fontów);
+     hierarchię robią rozmiar, grubość, kursywa i kapitaliki */
+  --font: "Iowan Old Style", Charter, "Bitstream Charter", "Sitka Text", Cambria, "Source Serif 4",
+    "Noto Serif", Georgia, serif;
+  --font-display: "Iowan Old Style", Charter, "Bitstream Charter", "Sitka Heading", "Sitka Text", Cambria,
+    "Source Serif 4", "Noto Serif", Georgia, serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
   --fs-xs: 0.8125rem;
   --fs-sm: 0.875rem;
   --fs-md: 1rem;
-  --fs-body: 1.0625rem; /* treść odpowiedzi */
-  --fs-lg: 1.125rem;
-  --fs-xl: 1.375rem;
-  --fs-2xl: 2rem;
+  --fs-body: 1.125rem; /* treść odpowiedzi */
+  --fs-lg: 1.1875rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: clamp(2rem, 1.4rem + 2vw, 2.625rem);
   --lh: 1.6;
   --lh-tight: 1.3;
 
@@ -89,7 +94,26 @@ body {
   font-family: var(--font);
   font-size: var(--fs-md);
   line-height: var(--lh);
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  caret-color: var(--accent);
+  scrollbar-color: var(--border) transparent;
   -webkit-text-size-adjust: 100%;
+}
+
+::selection {
+  background: var(--accent-subtle);
+  color: var(--text);
+}
+
+/* Kapitaliki dla etykiet sekcji: pierwsza litera wielka, reszta małymi kapitalikami */
+.sources-title,
+.example-group h4,
+.settings-panel legend,
+.setting-label,
+.callout-title {
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
 }
 
 h1,
@@ -98,7 +122,9 @@ h3,
 h4,
 h5,
 h6 {
+  font-family: var(--font-display);
   line-height: var(--lh-tight);
+  text-wrap: balance;
 }
 
 a {
@@ -169,33 +195,27 @@ a:hover {
   align-items: center;
   gap: var(--space-2) var(--space-4);
   padding-block: var(--space-3);
-  border-bottom: var(--rule);
+  border-bottom: 3px double var(--line);
 }
 
 .brand {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  align-items: baseline;
   gap: 0 var(--space-3);
   margin: 0 auto 0 0;
 }
 .brand h1 {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
   margin: 0;
-  font-size: var(--fs-lg);
-  font-weight: 700;
+  font-size: var(--fs-xl);
+  font-weight: 600;
   letter-spacing: -0.01em;
-}
-.brand-mark {
-  width: 1.375rem;
-  height: 1.375rem;
-  flex-shrink: 0;
 }
 .brand-note {
   margin: 0;
   font-size: var(--fs-sm);
+  font-style: italic;
   color: var(--text-muted);
 }
 
@@ -263,7 +283,6 @@ a:hover {
   padding: var(--space-2) var(--space-4);
   border: var(--border-width) solid transparent;
   border-radius: var(--radius);
-  font-weight: 600;
   line-height: var(--lh-tight);
   white-space: nowrap;
   text-decoration: none;
@@ -275,15 +294,17 @@ a:hover {
 .button.primary:hover:not(:disabled) {
   background: var(--accent-hover);
 }
-/* Przycisk drugorzędny: wypełniony szarym, bez ramki (nazwa w tekście wystarcza) */
+/* Przycisk drugorzędny: cienka ramka na papierze, pod kursorem ciemniejsza i lekkie tło */
 .button.secondary,
 .button-link {
-  background: var(--bg-subtle);
+  background: transparent;
   color: var(--text);
+  border-color: var(--line);
 }
 .button.secondary:hover:not(:disabled),
 .button-link:hover {
-  background: var(--bg-hover);
+  background: var(--bg-subtle);
+  border-color: var(--border);
   color: var(--text);
 }
 /* Przycisk tekstowy z tłem dopiero pod kursorem */
@@ -291,7 +312,6 @@ a:hover {
   padding-inline: var(--space-3);
   background: none;
   color: var(--text-muted);
-  font-weight: 600;
 }
 .button.ghost:hover:not(:disabled) {
   background: var(--bg-subtle);
@@ -307,7 +327,6 @@ a:hover {
   padding-inline: 0;
   background: none;
   color: var(--accent);
-  font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
@@ -325,7 +344,8 @@ a:hover {
 }
 .button:disabled {
   cursor: not-allowed;
-  background: var(--bg-subtle);
+  background: transparent;
+  border-color: var(--line);
   color: var(--text-muted);
   opacity: 0.7;
 }
@@ -421,57 +441,64 @@ a:hover {
   max-width: var(--measure);
 }
 .welcome h2 {
-  margin: var(--space-5) 0 var(--space-3);
+  margin: var(--space-6) 0 var(--space-4);
   font-size: var(--fs-2xl);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
 }
 .lead {
   margin: 0 0 var(--space-6);
+  padding-bottom: var(--space-5);
+  border-bottom: var(--rule);
   font-size: var(--fs-lg);
+  line-height: 1.55;
   color: var(--text-muted);
 }
 .examples-title {
-  margin: 0 0 var(--space-3);
-  font-size: var(--fs-md);
-  font-weight: 700;
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-lg);
+  font-style: italic;
+  font-weight: 400;
 }
 .example-groups {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  gap: var(--space-4) var(--space-6);
+  gap: var(--space-5) var(--space-6);
 }
 .example-group h4 {
-  margin: var(--space-2) 0 var(--space-2);
-  font-size: var(--fs-sm);
+  margin: 0;
+  padding-bottom: var(--space-1);
+  border-bottom: var(--border-width) solid var(--text);
+  font-family: var(--font);
+  font-size: var(--fs-md);
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text);
 }
 .example-group ul {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
   list-style: none;
   margin: 0;
   padding: 0;
 }
-/* Pytanie do kliknięcia: wiersz z delikatnym tłem, pod kursorem ciemniejszy i w akcencie */
+/* Pytanie do kliknięcia: wiersz spisu treści oddzielony cienką linią; pod kursorem w akcencie */
 .example {
   display: block;
   width: 100%;
   min-height: var(--target);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) 0;
   border: 0;
-  border-radius: var(--radius);
-  background: var(--bg-subtle);
+  border-bottom: var(--rule);
+  border-radius: 0;
+  background: none;
   color: var(--text);
   text-align: left;
   line-height: 1.4;
 }
 .example:hover:not(:disabled) {
-  background: var(--bg-hover);
   color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
 }
 .example:disabled {
   cursor: not-allowed;
@@ -480,6 +507,7 @@ a:hover {
 .welcome-note {
   margin: var(--space-6) 0 0;
   font-size: var(--fs-sm);
+  font-style: italic;
   color: var(--text-muted);
 }
 
@@ -510,9 +538,9 @@ a:hover {
 .msg-user {
   margin: 0;
   font-size: var(--fs-xl);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.25;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   white-space: pre-wrap;
 }
 .msg-text {
@@ -528,6 +556,11 @@ a:hover {
 .answer {
   font-size: var(--fs-body);
   line-height: var(--lh);
+  hyphens: auto;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+}
+.answer li::marker {
+  color: var(--text-muted);
 }
 .answer > :first-child {
   margin-top: 0;
@@ -554,7 +587,8 @@ a:hover {
 .answer .md-h {
   margin: var(--space-5) 0 var(--space-2);
   font-size: var(--fs-lg);
-  font-weight: 700;
+  font-weight: 600;
+  font-style: italic;
 }
 .answer code {
   padding: 0 0.25em;
@@ -574,32 +608,37 @@ a:hover {
   background: none;
 }
 
-/* Numer źródła w tekście: [1] — przycisk przewijający do źródła */
+/* Numer źródła w tekście: przypis w indeksie górnym — przycisk przewijający do źródła.
+   Nawiasy [ ] zostają w znacznikach (bez CSS tekst nadal czyta się jako [1]) */
+.cite-group {
+  margin-left: 0.05em;
+  white-space: nowrap;
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: super;
+  color: var(--text-muted);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.cite-bracket {
+  display: none;
+}
 .cite {
   display: inline;
   margin: 0;
-  padding: 0 0.1em;
+  padding: 0 0.12em;
   border: 0;
   background: none;
   color: var(--accent);
-  font-size: 0.875em;
+  font-size: 1em;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
+  line-height: inherit;
+  text-decoration: none;
 }
 .cite:hover {
   color: var(--accent-hover);
-  text-decoration-thickness: 2px;
-}
-.cite-group {
-  white-space: nowrap;
-  font-size: 0.875em;
-  color: var(--text-muted);
-}
-.cite-group .cite {
-  font-size: 1em;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.12em;
 }
 
 /* Odpowiedź w toku: krótki tekst z cienkim paskiem postępu pod spodem (zamiast migającego kursora) */
@@ -608,6 +647,7 @@ a:hover {
   margin: 0;
   padding-bottom: var(--space-2);
   max-width: 24rem;
+  font-style: italic;
   color: var(--text-muted);
 }
 .indicator::after {
@@ -633,15 +673,16 @@ a:hover {
 .note {
   margin: 0;
   font-size: var(--fs-sm);
+  font-style: italic;
   color: var(--text-muted);
 }
 
-/* Bloki stanu: brak informacji, błąd, ostrzeżenie — gruba linia z lewej i tytuł */
+/* Bloki stanu: brak informacji, błąd, ostrzeżenie — ramka jak uwaga redakcyjna i tytuł kapitalikami */
 .callout {
   max-width: var(--measure);
   padding: var(--space-3) var(--space-4);
-  border-left: 4px solid var(--border);
-  border-radius: 0 var(--radius) var(--radius) 0;
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius);
   background: var(--bg-subtle);
 }
 .callout > * {
@@ -651,17 +692,17 @@ a:hover {
   margin-top: var(--space-2);
 }
 .callout-title {
-  font-weight: 700;
+  font-weight: 600;
 }
 .callout-warn {
   background: var(--warn-bg);
-  border-left-color: var(--warn);
+  border-color: var(--warn);
 }
 .callout-error {
-  border-left-color: var(--danger);
+  border-color: var(--danger);
 }
-.callout-info {
-  border-left-color: var(--text-muted);
+.callout-error .callout-title {
+  color: var(--danger);
 }
 .callout .button,
 .callout .button-link {
@@ -695,14 +736,15 @@ a:hover {
   min-height: var(--target);
   padding: var(--space-2) var(--space-3);
   text-align: left;
-  background: var(--bg-subtle);
+  background: transparent;
   color: var(--text);
-  border: 0;
+  border: var(--border-width) solid var(--line);
   border-radius: var(--radius);
   line-height: var(--lh-tight);
 }
 .faculty-button:hover:not(:disabled) {
-  background: var(--bg-hover);
+  background: var(--bg-subtle);
+  border-color: var(--accent);
   color: var(--accent);
 }
 .faculty-button:disabled {
@@ -714,19 +756,28 @@ a:hover {
   flex-shrink: 0;
   color: var(--text-muted);
   font-size: var(--fs-sm);
-  font-weight: 600;
+  font-style: italic;
 }
 
 /* ---------- źródła ---------- */
 
 .sources {
   max-width: var(--measure);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+/* Krótka linia nad przypisami, jak w artykule */
+.sources::before {
+  content: "";
+  display: block;
+  width: 7rem;
+  margin-bottom: var(--space-3);
+  border-top: var(--border-width) solid var(--border);
 }
 .sources-title {
-  margin: 0 0 var(--space-2);
-  font-size: var(--fs-sm);
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-md);
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text);
 }
 .source-list {
   list-style: none;
@@ -737,8 +788,8 @@ a:hover {
 .source-card {
   position: relative;
   display: grid;
-  grid-template-columns: 1.5rem 1fr;
-  gap: 0 var(--space-3);
+  grid-template-columns: 1.75rem 1fr;
+  gap: 0 var(--space-2);
   margin-inline: calc(-1 * var(--space-2));
   padding: var(--space-2);
   border-radius: var(--radius);
@@ -756,23 +807,16 @@ a:hover {
   box-shadow: 0 0 0 2px var(--focus-inner);
 }
 .source-num {
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 0.375rem;
-  background: var(--accent-subtle);
+  text-align: right;
   color: var(--accent);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: var(--lh-tight);
 }
 .source-body {
   min-width: 0;
 }
 .source-link,
 .source-name {
-  font-weight: 600;
   line-height: var(--lh-tight);
   color: var(--text);
 }
@@ -802,11 +846,15 @@ a:hover {
   font-size: var(--fs-sm);
   color: var(--text-muted);
 }
+.source-host {
+  font-style: italic;
+}
 .tag {
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-1);
   border: var(--border-width) solid var(--line);
-  border-radius: 999px;
+  border-radius: 0.125rem;
   font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
   line-height: 1.6;
 }
 .tag-warn {
@@ -830,7 +878,7 @@ a:hover {
   cursor: pointer;
   color: var(--text-muted);
   font-size: var(--fs-sm);
-  font-weight: 600;
+  font-style: italic;
 }
 .sources-more > summary::-webkit-details-marker {
   display: none;
@@ -886,7 +934,6 @@ a:hover {
 .feedback .button {
   min-width: 3.5rem;
   font-size: var(--fs-sm);
-  border: var(--border-width) solid transparent;
 }
 .feedback-note:empty {
   display: none;
@@ -902,6 +949,10 @@ a:hover {
 }
 .feedback-form label {
   font-weight: 600;
+}
+.feedback-form textarea::placeholder {
+  color: var(--text-muted);
+  font-style: italic;
 }
 .feedback-form textarea {
   width: 100%;
@@ -984,6 +1035,7 @@ a:hover {
 }
 .composer textarea::placeholder {
   color: var(--text-muted);
+  font-style: italic;
 }
 .composer-footer {
   display: flex;
@@ -1006,10 +1058,11 @@ a:hover {
 }
 kbd {
   font-family: inherit;
-  font-size: 0.95em;
+  font-size: 0.9em;
+  font-style: italic;
   padding: 0 0.3em;
   border: var(--border-width) solid var(--line);
-  border-radius: 0.25rem;
+  border-radius: 0.125rem;
 }
 
 /* ---------- stały disclaimer ---------- */
@@ -1028,6 +1081,9 @@ kbd {
 .disclaimer strong {
   color: var(--text);
   font-weight: 600;
+}
+.disclaimer .privacy {
+  font-style: italic;
 }
 
 /* ---------- telefon ---------- */
@@ -1055,7 +1111,7 @@ kbd {
   }
   .welcome h2 {
     margin-top: 0;
-    font-size: var(--fs-xl);
+    font-size: 1.75rem;
   }
   .lead {
     margin-bottom: var(--space-5);
@@ -1066,10 +1122,10 @@ kbd {
     padding-top: var(--space-5);
   }
   .msg-user {
-    font-size: var(--fs-lg);
+    font-size: 1.3125rem;
   }
   .answer {
-    font-size: var(--fs-md);
+    font-size: 1.0625rem;
   }
   .composer {
     padding-block: var(--space-2) var(--space-1);
@@ -1127,10 +1183,12 @@ kbd {
 @media (forced-colors: active) {
   .callout,
   .settings-panel,
-  .example,
   .faculty-button,
   .button.secondary {
     border: 1px solid CanvasText;
+  }
+  .example {
+    border-bottom-color: CanvasText;
   }
   .indicator::after {
     background: CanvasText;
