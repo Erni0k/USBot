@@ -159,6 +159,27 @@ pod innym originem niż API, ustaw w `web/.env` przed budowaniem
 
 Opis interfejsu, stanów i dostępności: [Interfejs UI/UX](ui-ux.md).
 
+### Krok 7d — Tymczasowy pokaz w internecie (Cloudflare Quick Tunnel)
+
+Na krótki pokaz bez serwera i domeny: bot działa na tym komputerze, a
+[cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/)
+daje losowy adres `https://….trycloudflare.com` (bez konta). Przy działającym API (7b)
+i stronie (7c):
+
+```powershell
+winget install Cloudflare.cloudflared
+cloudflared tunnel --url http://localhost:5173
+```
+
+- Vite przepuszcza nagłówek Host `*.trycloudflare.com` (`allowedHosts` w `web/vite.config.ts`).
+- Cały ruch dochodzi do API z `127.0.0.1` (tunel → proxy Vite), więc limity na IP są
+  wspólne dla wszystkich odwiedzających. Na czas pokazu podnieś je w `.env`, np.
+  `API_RATE_LIMIT_CHAT=60/minute;2000/day`, `API_MAX_STREAMS=6`,
+  `API_MAX_STREAMS_PER_CLIENT=6`, i zrestartuj API; po pokazie usuń te linie.
+- Adres działa, dopóki działa `cloudflared` i komputer; po zamknięciu tunelu przestaje.
+- Pytania trafiają do dziennika rozmów (`logs/`, bez IP) — powiedz o tym odwiedzającym.
+- To nie jest wdrożenie: na stałe — 4.5 (Caddy z HTTPS, vLLM, harmonogram ingestii).
+
 ### Krok 8 — Testy (opcjonalnie)
 
 ```bash

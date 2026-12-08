@@ -129,13 +129,16 @@
 - Tryb rozumowania Qwen3 (`ENABLE_THINKING`; na Ollamie wyłączany przez
   `LLM_REASONING_EFFORT=none`, bo Ollama ignoruje `ENABLE_THINKING`) i pełna konfiguracja
   przez `.env`.
+- **Oceny odpowiedzi** (`POST /api/feedback`): przyciski „Tak”/„Nie” na stronie WWW, tabela
+  `feedback` bez danych identyfikujących, eksport ocen 👎 do oznaczenia i raport
+  (`evaluation/feedback_export.py`, `evaluation/feedback_report.py`).
+- **CI (GitHub Actions)** (`.github/workflows/ci.yml`): lint, testy i bramka jakości
+  retrievalu na mini-indeksie ([Testy](testy.md)).
 
 ### Niezrealizowane (planowane)
 
-- Endpoint ocen odpowiedzi (`POST /api/feedback`, etap 7A) — przyciski „Tak”/„Nie” na stronie WWW
-  są gotowe, ale wyłączone ([UI/UX](ui-ux.md), 5.3).
 - Część testów z planu (crawler, chunking, ekstrakcja — T01, T06–T10, T14, T15).
-- CI/CD (GitHub Actions) — nieskonfigurowane w obecnej wersji.
+- CD — automatyczne wdrożenie na serwer; obrazy buduje się i uruchamia ręcznie (4.5).
 - Uwierzytelnianie użytkowników — brak (API jest publiczne; chronią je limity na IP).
 - Limit dla ataku rozproszonego (wiele adresów IP) — tylko na reverse proxy / WAF.
 - Pełna odporność na prompt injection — mały model wciąż wykonuje część poleceń

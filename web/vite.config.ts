@@ -7,15 +7,19 @@ import react from "@vitejs/plugin-react";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, ".", "VITE_");
   const target = env.VITE_DEV_PROXY_TARGET || "http://127.0.0.1:8000";
+  // Tymczasowy pokaz przez Cloudflare Quick Tunnel (docs/uruchomienie.md, 4.2 krok 7d):
+  // Vite domyślnie odrzuca żądania z obcym nagłówkiem Host.
+  const allowedHosts = [".trycloudflare.com"];
   return {
     plugins: [react()],
     server: {
       port: 5173,
+      allowedHosts,
       proxy: {
         "/api": { target, changeOrigin: false },
       },
     },
-    preview: { port: 4173, proxy: { "/api": { target } } },
+    preview: { port: 4173, allowedHosts, proxy: { "/api": { target } } },
     test: { environment: "node" },
   };
 });
