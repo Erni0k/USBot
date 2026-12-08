@@ -1,4 +1,6 @@
-openai
+# openai 3.x używa httpx2 zamiast httpx: nie przyjmuje httpx.Timeout (usbot/adapters/llm.py),
+# a błędy strumienia nie pasują do httpx.TimeoutException w usbot/api/sse.py
+openai>=2.38,<3
 psycopg[binary,pool]
 pgvector
 sentence-transformers>=5.6.0
